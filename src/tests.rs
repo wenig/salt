@@ -43,3 +43,14 @@ fn recognizes_the_app_bundle() {
     assert!(!in_app_bundle(Path::new("/x/salt/Contents/MacOS/salt")));
     assert!(!in_app_bundle(Path::new("/salt")));
 }
+
+/// `install` takes an optional folder for the app.
+#[test]
+fn install_is_a_command() {
+    let cli = Cli::try_parse_from(["salt", "install"]).unwrap();
+    assert!(matches!(cli.command, Some(Command::Install(ref a)) if a.dir.is_none()));
+    let cli = Cli::try_parse_from(["salt", "install", "--dir", "/x"]).unwrap();
+    assert!(
+        matches!(cli.command, Some(Command::Install(ref a)) if a.dir.as_deref() == Some(Path::new("/x")))
+    );
+}

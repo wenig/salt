@@ -5,6 +5,7 @@ mod engine;
 mod error;
 mod grammar;
 mod hub;
+mod install;
 mod models;
 mod nn;
 mod routers;
@@ -43,6 +44,8 @@ struct Cli {
 enum Command {
     /// Show the menu bar app, which starts and stops the server for a model.
     Ui,
+    /// Install salt as an app in ~/Applications, to start it from Spotlight.
+    Install(install::InstallArgs),
 }
 
 /// Runs the server or the menu bar app.
@@ -71,6 +74,7 @@ fn main() -> ExitCode {
     let result = match cli.command {
         // AppKit needs the main thread for itself.
         Some(Command::Ui) => ui::run(),
+        Some(Command::Install(args)) => install::run(args),
         None => serve(cli.serve),
     };
     match result {
