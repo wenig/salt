@@ -21,18 +21,18 @@ fn name_has_no_owner() {
     assert_eq!(local.name(), "local");
 }
 
-/// The second line tells the size and what the server does.
+/// The text below the name tells the size and what the server does.
 #[test]
 fn subtitle_tells_the_state() {
     for (state, text) in [
         (State::Off, "35.2 GB"),
-        (State::Starting, "35.2 GB · starting…"),
+        (State::Starting, "35.2 GB\nstarting…"),
         (
             State::Running {
                 port: 9000,
                 speed: None,
             },
-            "35.2 GB · running on port 9000",
+            "35.2 GB · port 9000\nready",
         ),
         (
             State::Running {
@@ -42,7 +42,7 @@ fn subtitle_tells_the_state() {
                     decode: 70,
                 }),
             },
-            "35.2 GB · port 9000 · prefill 700 tok/s · decode 70 tok/s",
+            "35.2 GB · port 9000\nprefill 700 · decode 70 tok/s",
         ),
         (State::Failed("why".into()), "35.2 GB · failed: why"),
     ] {

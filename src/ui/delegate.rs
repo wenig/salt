@@ -269,10 +269,11 @@ fn show_model(item: &NSMenuItem, model: &Model, state: &State) {
         item.setTitle(&NSString::from_str(model.name()));
         item.setSubtitle(Some(&NSString::from_str(&subtitle)));
     } else {
-        // Older versions have no subtitles.
+        // Older versions have no subtitles, and titles of one line.
         item.setTitle(&NSString::from_str(&format!(
-            "{} ({subtitle})",
-            model.name()
+            "{} ({})",
+            model.name(),
+            subtitle.replace('\n', " · ")
         )));
     }
 

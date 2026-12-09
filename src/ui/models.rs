@@ -27,18 +27,22 @@ impl Model {
             .map_or(self.repo, |(_, name)| name)
     }
 
-    /// The line below the name: the size, and what the server does if it matters.
+    /// The text below the name: the size, and what the server does if it matters.
+    ///
+    /// A model that is on gets two lines, the second for its progress or speeds: one
+    /// line that long makes the menu reserve the height of two while drawing one, and
+    /// a fixed height keeps the open menu from moving as the speeds come in.
     pub fn subtitle(&self, state: &State) -> String {
         let size = self.size();
         match state {
             State::Off => size,
-            State::Starting => format!("{size} · starting…"),
-            State::Running { port, speed: None } => format!("{size} · running on port {port}"),
+            State::Starting => format!("{size}\nstarting…"),
+            State::Running { port, speed: None } => format!("{size} · port {port}\nready"),
             State::Running {
                 port,
                 speed: Some(speed),
             } => format!(
-                "{size} · port {port} · prefill {} tok/s · decode {} tok/s",
+                "{size} · port {port}\nprefill {} · decode {} tok/s",
                 speed.prefill, speed.decode
             ),
             State::Failed(reason) => format!("{size} · failed: {reason}"),
