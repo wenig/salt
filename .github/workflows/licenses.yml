@@ -1,0 +1,30 @@
+# Fails when THIRD-PARTY-LICENSES no longer matches Cargo.lock, for example after a
+# dependency was added, removed or updated without running licenses/generate.sh.
+name: licenses
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  third-party-licenses:
+    # cargo-about only reads crate metadata and sources, so Linux can check the
+    # macOS dependency tree (about.toml targets aarch64-apple-darwin).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-about@0.9.3
+      - name: Regenerate THIRD-PARTY-LICENSES
+        run: licenses/generate.sh
+      - name: Check it is up to date
+        run: |
+          if ! git diff --exit-code -- THIRD-PARTY-LICENSES; then
+            echo "::error file=THIRD-PARTY-LICENSES::THIRD-PARTY-LICENSES is out of date. Run licenses/generate.sh and commit the result."
+            exit 1
+          fi

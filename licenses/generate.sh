@@ -9,7 +9,7 @@ set -eu
 cd "$(dirname "$0")/.."
 
 out=THIRD-PARTY-LICENSES
-cargo about generate --fail licenses/about.hbs -o "$out"
+cargo about generate --locked --fail licenses/about.hbs -o "$out"
 
 native() { # file, title, source
 	printf '%s\n' \
