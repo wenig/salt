@@ -2,8 +2,8 @@
 //! Finder can start the menu bar app.
 //!
 //! After `cargo install`, the program built on this Mac knows where its Metal kernels
-//! are (`~/.mlx` of whoever built it), so the bundle only needs the program, its icon
-//! and an `Info.plist`.
+//! are (`~/.mlx` of whoever built it), so the bundle only needs the program, its icon,
+//! its licenses and an `Info.plist`.
 
 #[cfg(test)]
 mod tests;
@@ -18,6 +18,12 @@ use tracing::info;
 
 /// The app's icon, in every size macOS asks for.
 const ICON: &[u8] = include_bytes!("../assets/AppIcon.icns");
+
+/// salt's own license.
+const LICENSE: &str = include_str!("../LICENSE");
+
+/// The licenses of the code salt includes, from `licenses/generate.sh`.
+const THIRD_PARTY_LICENSES: &str = include_str!("../THIRD-PARTY-LICENSES");
 
 /// The tool that tells Launch Services, and so Spotlight, about a new app.
 const LSREGISTER: &str = "/System/Library/Frameworks/CoreServices.framework/Frameworks/\
@@ -71,7 +77,8 @@ pub fn install(program: &Path, dir: &Path) -> Result<PathBuf> {
     result.map(|()| app)
 }
 
-/// Lays out the bundle: the program, its icon and the description macOS reads.
+/// Lays out the bundle: the program, its icon, its licenses and the description
+/// macOS reads.
 fn build(program: &Path, app: &Path) -> Result<()> {
     let contents = app.join("Contents");
     let macos = contents.join("MacOS");
@@ -81,6 +88,8 @@ fn build(program: &Path, app: &Path) -> Result<()> {
     fs::copy(program, macos.join("salt"))
         .with_context(|| format!("copying {}", program.display()))?;
     fs::write(resources.join("AppIcon.icns"), ICON)?;
+    fs::write(resources.join("LICENSE"), LICENSE)?;
+    fs::write(resources.join("THIRD-PARTY-LICENSES"), THIRD_PARTY_LICENSES)?;
     fs::write(
         contents.join("Info.plist"),
         info_plist(env!("CARGO_PKG_VERSION")),

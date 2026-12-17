@@ -58,6 +58,9 @@ fn installs_and_reinstalls_a_signed_bundle() {
     assert!(in_app_bundle(&binary));
     assert!(Command::new(&binary).status().unwrap().success());
     assert!(app.join("Contents/Resources/AppIcon.icns").is_file());
+    assert!(app.join("Contents/Resources/LICENSE").is_file());
+    let notices = std::fs::read_to_string(app.join("Contents/Resources/THIRD-PARTY-LICENSES"));
+    assert!(notices.unwrap().contains("MLX"));
     assert!(signed(&app));
 
     std::fs::write(app.join("Contents/stale"), "old").unwrap();

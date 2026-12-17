@@ -1,0 +1,27 @@
+# Config for `cargo about`, which writes THIRD-PARTY-LICENSES (licenses/generate.sh).
+# Licenses in the order to pick from when a crate offers a choice: MIT first.
+accepted = [
+    "MIT",
+    "MIT-0",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+    "Unlicense",
+    "BSL-1.0",
+    "CDLA-Permissive-2.0",
+    "MPL-2.0",
+]
+targets = ["aarch64-apple-darwin"]
+ignore-dev-dependencies = true
+ignore-build-dependencies = true
+
+# salt itself: only its own LICENSE, not the texts under licenses/.
+[salt.clarify]
+license = "MIT"
+[[salt.clarify.files]]
+path = "LICENSE"
+license = "MIT"
+checksum = "345aadce680eca02f90a9540dda70e67a3f672a6bcc4042ee20b73046b41a4b1"

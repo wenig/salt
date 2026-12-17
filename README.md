@@ -31,4 +31,6 @@ curl http://127.0.0.1:8080/v1/chat/completions -H "Content-Type: application/jso
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). The licenses of the code salt includes are in
+[THIRD-PARTY-LICENSES](THIRD-PARTY-LICENSES); regenerate it with `licenses/generate.sh`
+after changing dependencies.
