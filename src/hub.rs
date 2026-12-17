@@ -3,6 +3,7 @@
 #[cfg(test)]
 mod tests;
 
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -153,9 +154,42 @@ pub fn wanted(file: &str) -> bool {
         )
 }
 
-/// Returns `model` if it is a local directory; otherwise downloads the Hub repository
-/// `model` (`owner/name`, optionally `@revision`) into the Hugging Face cache and returns
-/// its snapshot directory. Honors `HF_HOME` and `HF_TOKEN`.
+/// Whether `dir` holds everything needed to serve a model: its config, every weight
+/// shard, and a tokenizer.
+fn complete(dir: &Path) -> bool {
+    let has = |name: &str| dir.join(name).is_file();
+    let weights = match std::fs::read(dir.join("model.safetensors.index.json")) {
+        Ok(index) => shards(&index).is_some_and(|s| !s.is_empty() && s.iter().all(|f| has(f))),
+        Err(_) => has("model.safetensors"),
+    };
+    has("config.json")
+        && weights
+        && has("tokenizer_config.json")
+        && (has("tokenizer.json") || has("tiktoken.model"))
+}
+
+/// The shard files named by a `model.safetensors.index.json`.
+fn shards(index: &[u8]) -> Option<BTreeSet<String>> {
+    let index: serde_json::Value = serde_json::from_slice(index).ok()?;
+    index
+        .get("weight_map")?
+        .as_object()?
+        .values()
+        .map(|file| file.as_str().map(str::to_owned))
+        .collect()
+}
+
+/// The snapshot directory of a repository in the cache, if it holds a complete model.
+fn cached(cache: &hf_hub::CacheRepo) -> Option<PathBuf> {
+    let dir = cache.get("config.json")?.parent()?.to_path_buf();
+    complete(&dir).then_some(dir)
+}
+
+/// Returns `model` if it is a local directory; otherwise the snapshot directory of the
+/// Hub repository `model` (`owner/name`, optionally `@revision`) in the Hugging Face
+/// cache. A complete snapshot is used without asking the Hub, so a cached model starts
+/// offline and does not pick up changes to the repository; anything else is downloaded.
+/// Honors `HF_HOME` and `HF_TOKEN`.
 pub async fn resolve(model: &str) -> Result<PathBuf> {
     let local = Path::new(model);
     if local.is_dir() {
@@ -171,8 +205,12 @@ pub async fn resolve(model: &str) -> Result<PathBuf> {
         )));
     }
     let repo = hf_hub::Repo::with_revision(repo_id.to_owned(), hf_hub::RepoType::Model, revision);
-    let api = api().map_err(|e| Error::Hub(e.to_string()))?;
     let cache = hf_hub::Cache::from_env().repo(repo.clone());
+    if let Some(dir) = cached(&cache) {
+        info!(repo = repo_id, dir = %dir.display(), "using cached model");
+        return Ok(dir);
+    }
+    let api = api().map_err(|e| Error::Hub(e.to_string()))?;
     let info = api
         .repo(repo.clone())
         .info()
