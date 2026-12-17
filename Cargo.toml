@@ -2,6 +2,7 @@
 name = "salt"
 version = "0.1.0"
 edition = "2024"
+license = "MIT"
 description = "OpenAI-compatible server for Hugging Face models on Apple Silicon via MLX"
 
 [dependencies]
