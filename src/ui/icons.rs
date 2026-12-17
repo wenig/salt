@@ -17,9 +17,6 @@ use objc2_foundation::{NSData, NSPoint, NSRect, NSSize, NSString, ns_string};
 /// The app's salt shaker, as an SVG in the size of the menu bar icon.
 const SALT: &[u8] = include_bytes!("assets/salt.svg");
 
-/// Width and height of a model's logo in the menu, in points.
-const LOGO_SIZE: f64 = 32.0;
-
 /// Width and height of the play badge, as a share of the icon's shorter side.
 const BADGE_SHARE: f64 = 0.33;
 
@@ -46,14 +43,6 @@ pub fn salt(description: &NSString) -> Option<Retained<NSImage>> {
     let image = NSImage::initWithData(NSImage::alloc(), &NSData::with_bytes(SALT))?;
     image.setTemplate(true);
     image.setAccessibilityDescription(Some(description));
-    Some(image)
-}
-
-/// Decodes a model's logo, drawn in the menu's icon color using only its shape.
-pub fn logo(png: &[u8]) -> Option<Retained<NSImage>> {
-    let image = NSImage::initWithData(NSImage::alloc(), &NSData::with_bytes(png))?;
-    image.setSize(NSSize::new(LOGO_SIZE, LOGO_SIZE));
-    image.setTemplate(true);
     Some(image)
 }
 

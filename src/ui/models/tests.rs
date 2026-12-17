@@ -7,7 +7,6 @@ use crate::ui::server::{Speed, State};
 const MODEL: Model = Model {
     repo: "owner/name",
     bytes: 35_215_477_491,
-    logo: &[],
 };
 
 /// The menu shows the repo without its owner.

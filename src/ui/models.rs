@@ -5,9 +5,6 @@ mod tests;
 
 use super::server::State;
 
-/// The Qwen logo, as a PNG.
-const QWEN_LOGO: &[u8] = include_bytes!("assets/qwen.png");
-
 /// A model in the menu.
 #[derive(Debug)]
 pub struct Model {
@@ -15,8 +12,6 @@ pub struct Model {
     pub repo: &'static str,
     /// Size of the weights on disk, in bytes.
     pub bytes: u64,
-    /// Logo of the model family, as a PNG; only its transparency counts, not its colors.
-    pub logo: &'static [u8],
 }
 
 impl Model {
@@ -60,5 +55,4 @@ pub const AVAILABLE: &[Model] = &[Model {
     repo: "mlx-community/Qwen4-35B-A3B-oQ4e-mtp",
     // `total_size` in the repo's model.safetensors.index.json.
     bytes: 35_215_477_491,
-    logo: QWEN_LOGO,
 }];

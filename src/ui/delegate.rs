@@ -200,7 +200,7 @@ impl AppDelegate {
         unsafe { NSRunLoop::currentRunLoop().addTimer_forMode(&timer, NSRunLoopCommonModes) };
     }
 
-    /// Builds a model's row; `show_state` fills in its text and logo.
+    /// Builds a model's row; `show_state` fills in its text.
     ///
     /// `index` is the model's position in `models::AVAILABLE`.
     fn model_item(&self, index: usize) -> Retained<NSMenuItem> {
@@ -217,7 +217,7 @@ impl AppDelegate {
     }
 
     /// Shows the state of the server: in the rows of the models, as a badge on the menu
-    /// bar item and the model that is on, and by locking the port while one is.
+    /// bar item, and by locking the port while a model is on.
     fn show_state(&self) {
         let ivars = self.ivars();
         let server = ivars.server.borrow();
@@ -276,20 +276,6 @@ fn show_model(item: &NSMenuItem, model: &Model, state: &State) {
             subtitle.replace('\n', " · ")
         )));
     }
-
-    let logo = icons::logo(model.logo).and_then(|logo| match state {
-        State::Starting => {
-            icons::with_play_badge(&logo, NSColor::systemOrangeColor(), ns_string!("starting"))
-        }
-        State::Running { .. } => {
-            icons::with_play_badge(&logo, NSColor::systemGreenColor(), ns_string!("on"))
-        }
-        State::Off | State::Failed(_) => Some(logo),
-    });
-    if logo.is_none() {
-        warn!(model = model.repo, "the model's logo can't be drawn");
-    }
-    item.setImage(logo.as_deref());
 }
 
 /// Builds the dropdown: the rows of the available models, the port, and Quit.
